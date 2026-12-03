@@ -1,5 +1,6 @@
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 
 fun properties(key: String) = project.findProperty(key).toString()
 
@@ -24,10 +25,14 @@ kotlin {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.opentest4j:opentest4j:1.3.0")
+
     intellijPlatform {
         phpstorm("2023.3")
         plugin("com.jetbrains.php:233.15619.9") // 2023.3.8
 
+        testFramework(TestFrameworkType.Platform)
         pluginVerifier()
         zipSigner()
     }

@@ -43,41 +43,39 @@ class CollectionPropertyReferenceProvider : PsiReferenceProvider() {
 	}
 
 	private fun getMethodReference(el: PsiElement): MethodReference? {
-		// incomplete array
-		if (el.parent.node.elementType === PhpElementTypes.ARRAY_VALUE
-			&& (el.parent as PhpPsiElement).prevPsiSibling == null
-			&& el.parent.parent is ArrayCreationExpression
-			&& el.parent.parent.parent is ParameterList
-			&& el.parent.parent.parent.parent is MethodReference
+		val parent = el.parent ?: return null
+
+		if (parent is ParameterList) {
+			val ref = parent.parent as? MethodReference ?: return null
+			return if (ref.name == "orderBy") ref else null
+		}
+
+		var array = when {
+			// incomplete array, e.g. findBy(['books->title'])
+			parent.node.elementType === PhpElementTypes.ARRAY_VALUE
+				&& (parent as PhpPsiElement).prevPsiSibling == null
+				&& parent.parent is ArrayCreationExpression -> parent.parent
+
+			parent.node.elementType === PhpElementTypes.ARRAY_KEY
+				&& parent.parent is ArrayHashElement
+				&& parent.parent.parent is ArrayCreationExpression -> parent.parent.parent
+
+			else -> return null
+		}
+
+		// nested conditions, e.g. findBy([ICollection::AND, ['books->title' => 'x']])
+		while (array.parent.node.elementType === PhpElementTypes.ARRAY_VALUE
+			&& array.parent.parent is ArrayCreationExpression
 		) {
-			val ref = el.parent.parent.parent.parent as MethodReference
-			return when (ref.name) {
-				"findBy", "getBy", "getByChecked", "orderBy" -> ref
-				else -> null
-			}
+			array = array.parent.parent
 		}
 
-		if (el.parent.node.elementType === PhpElementTypes.ARRAY_KEY
-			&& el.parent.parent is ArrayHashElement
-			&& el.parent.parent.parent is ArrayCreationExpression
-			&& el.parent.parent.parent.parent is ParameterList
-			&& el.parent.parent.parent.parent.parent is MethodReference
-		) {
-			val ref = el.parent.parent.parent.parent.parent as MethodReference
-			return when (ref.name) {
-				"findBy", "getBy", "getByChecked", "orderBy" -> ref
-				else -> null
-			}
+		val ref = array.parent as? ParameterList ?: return null
+		val methodRef = ref.parent as? MethodReference ?: return null
+		return when (methodRef.name) {
+			"findBy", "getBy", "getByChecked", "orderBy" -> methodRef
+			else -> null
 		}
-
-		if (el.parent is ParameterList && el.parent.parent is MethodReference) {
-			val ref = el.parent.parent as MethodReference
-			if (ref.name == "orderBy") {
-				return ref
-			}
-		}
-
-		return null
 	}
 
 	private fun processExpression(

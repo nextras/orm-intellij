@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- Added support for property references in nested findBy conditions (e.g. `[ICollection::AND, ['books->title' => 'x']]`).
+
 ## 2.0.5 - 2026-01-02
 
 - Fixed crash in RepositoryMapperMethodMarkerProvider
