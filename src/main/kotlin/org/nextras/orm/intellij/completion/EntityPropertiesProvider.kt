@@ -5,6 +5,7 @@ import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.php.PhpIcons
+import com.jetbrains.php.lang.documentation.phpdoc.psi.PhpDocProperty
 import com.jetbrains.php.lang.parser.PhpElementTypes
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
@@ -45,7 +46,6 @@ class EntityPropertiesProvider {
 
 		val queriedEntities = OrmUtils.findQueriedEntities(context, sourceCls, path)
 		queriedEntities
-			.filter { it.docComment != null }
 			.forEach { cls ->
 				var strPathPrefix = (sourceCls?.let { it + classSuffix } ?: "") +
 					path.dropLast(1).joinToString("->")
@@ -53,8 +53,9 @@ class EntityPropertiesProvider {
 					strPathPrefix += "->"
 				}
 
-				for (phpDocPropertyTag in cls.docComment!!.propertyTags) {
-					val types = phpDocPropertyTag.type.typesSorted
+				// fields include properties declared in used traits
+				for (property in cls.fields.filterIsInstance<PhpDocProperty>()) {
+					val types = property.type.typesSorted
 						.filter { !it.contains("Nextras\\Orm\\Relationships") && it != "?" }
 						.map {
 							when (it.startsWith("\\")) {
@@ -63,9 +64,9 @@ class EntityPropertiesProvider {
 							}
 						}
 
-					val isRelationship = phpDocPropertyTag.text.matches(relationshipRegexp)
+					val isRelationship = property.parent.text.matches(relationshipRegexp)
 					val sep = if (isRelationship) "->" else ""
-					val fieldName = phpDocPropertyTag.property!!.text.substring(1)
+					val fieldName = property.name
 					val strPath = strPathPrefix + fieldName
 
 					result.addElement(

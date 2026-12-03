@@ -5,6 +5,7 @@
 ### Changed
 
 - Added support for property references in nested findBy conditions (e.g. `[ICollection::AND, ['books->title' => 'x']]`).
+- Added autocompletion of entity properties declared in traits in findBy conditions.
 
 ## 2.0.5 - 2026-01-02
 
