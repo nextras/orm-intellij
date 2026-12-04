@@ -37,6 +37,16 @@
 			displayName="Read only property check"
 			groupName="Nextras"
 			level="WARNING"/>
+
+		<localInspection
+			language="PHP"
+			implementationClass="org.nextras.orm.intellij.inspection.MissingReverseRelationshipInspection"
+			shortName="NextrasOrmMissingReverseRelationship"
+			id="NextrasOrmMissingReverseRelationship"
+			displayName="Missing reverse relationship property"
+			groupName="Nextras"
+			enabledByDefault="true"
+			level="ERROR"/>
 	</extensions>
 
 	<actions>
