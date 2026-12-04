@@ -7,6 +7,7 @@
 - Added support for property references in nested findBy conditions (e.g. `[ICollection::AND, ['books->title' => 'x']]`).
 - Added autocompletion of entity properties declared in traits in findBy conditions.
 - Added inspection reporting a relationship modifier whose reverse property is missing, with a quick-fix declaring it.
+- Disabled rendered doc comments in entity and embeddable files, so their `@property` definitions stay visible.
 
 ## 2.0.5 - 2026-01-02
 

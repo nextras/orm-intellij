@@ -29,6 +29,8 @@
 
 		<implicitUsageProvider implementation="org.nextras.orm.intellij.usageProvider.EntityUsageProvider"/>
 
+		<editorFactoryListener implementation="org.nextras.orm.intellij.editor.EntityDocRenderDisabler"/>
+
 		<localInspection
 			language="PHP"
 			implementationClass="org.nextras.orm.intellij.inspection.ReadOnlyPropertyInspection"
